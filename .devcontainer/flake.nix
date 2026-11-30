@@ -20,7 +20,7 @@
           config.allowUnfree = true;
         };
         ssl_path = "/etc/ssl/certs/ca-certificates.crt";
-        repo_path = "/workspaces/data-analyses/";
+        repo_path = "/workspaces/gtfs-curator/";
 
         # utility to allow easy login to google cloud
         glogin = pkgs.writeShellScriptBin "glogin" ''
