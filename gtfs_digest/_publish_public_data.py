@@ -27,7 +27,7 @@ def grab_filepaths(file_keys: list, abbrev_month: str) -> list:
     """
     file_paths = [DIGEST_DICT[f] for f in file_keys]
 
-    return [f"{PROCESSED_GCS}{f}_{abbrev_month}.parquet" for f in file_paths]
+    return [f"{PROCESSED_GCS}{f}.parquet" for f in file_paths]
 
 
 def export_parquet_as_csv_or_geojson(
