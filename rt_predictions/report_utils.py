@@ -224,10 +224,10 @@ def merge_route_to_stop_for_nanoplot(
     """
     operator_group_cols = [
         "schedule_name",
-        "schedule_base64_url",
+        # "schedule_base64_url",
         # "tu_base64_url", # route doesn't have tu_base64_url...might have already aggregated?
-        "month_first_day",
-        "day_type",
+        # "month_first_day",
+        # "day_type",
     ]
 
     group_cols = operator_group_cols + ["route_dir_name"]

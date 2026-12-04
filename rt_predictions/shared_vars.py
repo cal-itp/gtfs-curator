@@ -21,6 +21,7 @@ operator_report_month = "2026-09-01"
 
 exclude_operators = [
     "Bay Area 511 Regional Schedule",
+    # "Golden Gate Swiftly" # check stop counts
 ]
 
 """
