@@ -116,6 +116,39 @@ sched_counts AS (
     GROUP BY 1, 2, 3, 4
 )
 
+tu_counts AS (
+    SELECT
+        service_date,
+        schedule_gtfs_dataset_key,
+        schedule_name,
+        tu_name,
 
-
+        COUNT(trip_instance_key WHERE in_both = True AND route_id IS NOT NULL) AS n_tu_trips_both,
+        COUNT(trip_instance_key WHERE in_sched_only = True AND route_id IS NOT NULL) AS n_tu_trips_sched_only,
+        COUNT(trip_instance_key WHERE in_rt_only = True AND route_id IS NOT NULL) AS n_tu_trips_rt_only,
     
+        SUM(tu_num_distinct_updates WHERE in_rt_only = False AND route_id IS NOT NULL) AS tu_num_distinct_updates,
+        SUM(tu_extract_duration_minutes WHERE in_rt_only = False AND route_id IS NOT NULL) AS tu_extract_duration_minutes
+    FROM sched_rt_trips
+    WHERE appeared_in_tu = True AND feed_key IS NOT NULL
+    GROUP BY 1, 2, 3, 4
+)    
+
+vp_counts AS (
+    SELECT
+        service_date,
+        schedule_gtfs_dataset_key,
+        schedule_name,
+        vp_name,
+    
+        COUNT(trip_instance_key WHERE in_both = True AND route_id IS NOT NULL) AS n_vp_trips_both,
+        COUNT(trip_instance_key WHERE in_sched_only = True AND route_id IS NOT NULL) AS n_vp_trips_sched_only,
+        COUNT(trip_instance_key WHERE in_rt_only = True AND route_id IS NOT NULL) AS n_vp_trips_rt_only,
+
+        SUM(vp_num_distinct_updates WHERE in_rt_only = False AND route_id IS NOT NULL) AS vp_num_distinct_updates,
+        SUM(vp_extract_duration_minutes WHERE in_rt_only = False AND route_id IS NOT NULL) AS vp_extract_duration_minutes
+
+    FROM sched_rt_trips
+    WHERE appeared_in_vp = True AND feed_key IS NOT NULL
+    GROUP BY 1, 2, 3, 4
+)  
