@@ -1,45 +1,13 @@
 -----------------------------------------------------------
 -- check 1: schedule_rt_trips -> operator 
 -- do separately for schedule, tu, vp, then combine
+-- tiffany_mart_gtfs_quality.diag_operator_counts
 -- this becomes fct_daily_schedule_rt_operator_summary
 -----------------------------------------------------------
 WITH sched_rt_trips AS (
     SELECT *
     FROM `cal-itp-data-infra-staging.tiffany_mart_gtfs.fct_daily_scheduled_rt_trips2`--{{ ref('fct_daily_scheduled_rt_trips') }}
 ),
-
-sched_deduped AS (
-    SELECT 
-        -- identifiers available, changes across datasets
-        service_date,
-        feed_key,
-        schedule_name,
-        schedule_gtfs_dataset_key,
-    
-        route_id,
-        direction_id,
-    
-        trip_instance_key,
-        trip_id,
-        
-        --dim_shapes
-        shape_id,
-        shape_array_key,
-        
-        -- int__gtfs_schedule_stop_times_grouped / dim_stop_arrivals
-        -- these we want totals
-        num_stop_times,
-        num_distinct_stops_served,
-        
-        is_gtfs_flex_trip,
-        num_gtfs_flex_stop_times,
-    
-        is_entirely_demand_responsive_trip,
-          
-    FROM sched_rt_trips
-    WHERE in_both = True OR in_sched_only = True 
-    GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15
-)
     
 sched_deduped AS (
     SELECT 
@@ -114,7 +82,7 @@ sched_counts AS (
     WHERE feed_key IS NOT NULL AND route_id IS NOT NULL AND in_both = True OR in_sched_only = True 
 
     GROUP BY 1, 2, 3, 4
-)
+),
 
 tu_counts AS (
     SELECT
@@ -132,7 +100,7 @@ tu_counts AS (
     FROM sched_rt_trips
     WHERE appeared_in_tu = True AND feed_key IS NOT NULL
     GROUP BY 1, 2, 3, 4
-)    
+),    
 
 vp_counts AS (
     SELECT
@@ -151,4 +119,13 @@ vp_counts AS (
     FROM sched_rt_trips
     WHERE appeared_in_vp = True AND feed_key IS NOT NULL
     GROUP BY 1, 2, 3, 4
-)  
+),
+
+operator_counts AS (
+    SELECT *
+    FROM sched_counts
+    INNER JOIN tu_counts USING (service_date, schedule_gtfs_dataset_key, schedule_name)   
+    INNER JOIN vp_counts USING (service_date, schedule_gtfs_dataset_key, schedule_name)   
+)
+
+SELECT * FROM operator_counts
