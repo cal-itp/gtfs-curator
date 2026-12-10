@@ -70,16 +70,6 @@ def rt_completeness_with_event_dates(
     Look at distribution of it for all operators at once.
     https://altair-viz.github.io/gallery/strip_plot_jitter.html
     """
-    list_of_operators = sorted(df.schedule_name.unique())
-
-    operator_dropdown = alt.binding_select(
-        options=list_of_operators,
-        name="GTFS Schedule: ",
-    )
-
-    dropdown_param = alt.selection_point(
-        fields=["schedule_name"], value=list_of_operators[0], bind=operator_dropdown
-    )
 
     selection = alt.selection_point(fields=["route_name"], bind="legend")
 
@@ -91,7 +81,11 @@ def rt_completeness_with_event_dates(
         )
         .encode(
             x=alt.X("service_date:T", title="date"),
-            y=alt.Y(f"{metric_col}:Q", title=f"{metric_col.replace('_', ' ').title()}"),
+            y=alt.Y(
+                f"{metric_col}:Q",
+                title=f"{metric_col.replace('_', ' ').title()}",
+                scale=alt.Scale(domain=[0, 4]),
+            ),
             color=alt.Color(
                 "route_name:N",
                 title="Route Name",
@@ -107,8 +101,7 @@ def rt_completeness_with_event_dates(
             opacity=alt.when(selection).then(alt.value(1)).otherwise(alt.value(0.1)),
         )
         .interactive()
-        .add_params(selection, dropdown_param)
-        .transform_filter(dropdown_param)
+        .add_params(selection)
         # .transform_calculate(
         #    # Generate Gaussian jitter with a Box-Muller transform
         #    jitter="sqrt(-2*log(random()))*cos(2*PI*random())"
