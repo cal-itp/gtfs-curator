@@ -60,6 +60,74 @@ def trip_chart_with_event_dates(
     return chart
 
 
+def rt_completeness_with_event_dates(
+    df: pd.DataFrame,
+    metric_col: str,
+    list_of_dates: list,
+) -> alt.Chart:
+    """
+    Adapt a stripplot to work for tu/vp_messages_per_minute by service_date.
+    Look at distribution of it for all operators at once.
+    https://altair-viz.github.io/gallery/strip_plot_jitter.html
+    """
+    list_of_operators = sorted(df.schedule_name.unique())
+
+    operator_dropdown = alt.binding_select(
+        options=list_of_operators,
+        name="GTFS Schedule: ",
+    )
+
+    dropdown_param = alt.selection_point(
+        fields=["schedule_name"], value=list_of_operators[0], bind=operator_dropdown
+    )
+
+    selection = alt.selection_point(fields=["route_name"], bind="legend")
+
+    rt_chart = (
+        alt.Chart(df)
+        .mark_circle(
+            size=70,
+            # yOffset=alt.expr('random() * 16 - 8')
+        )
+        .encode(
+            x=alt.X("service_date:T", title="date"),
+            y=alt.Y(f"{metric_col}:Q", title=f"{metric_col.replace('_', ' ').title()}"),
+            color=alt.Color(
+                "route_name:N",
+                title="Route Name",
+                scale=alt.Scale(scheme="category20"),
+            ),
+            tooltip=[
+                "schedule_name",
+                "service_date",
+                "route_name",
+                "direction_id",
+                metric_col,
+            ],
+            opacity=alt.when(selection).then(alt.value(1)).otherwise(alt.value(0.1)),
+        )
+        .interactive()
+        .add_params(selection, dropdown_param)
+        .transform_filter(dropdown_param)
+        # .transform_calculate(
+        #    # Generate Gaussian jitter with a Box-Muller transform
+        #    jitter="sqrt(-2*log(random()))*cos(2*PI*random())"
+        # )
+    )
+
+    rules = event_date_rule_chart(list_of_dates)
+
+    horiz_rule = (
+        alt.Chart()
+        .mark_rule(size=2)
+        .encode(y=alt.Y(datum=2), color=alt.value("orange"))
+    )
+
+    chart = rt_chart + rules + horiz_rule
+
+    return chart
+
+
 def change_arrivals_by_operator(
     df: pd.DataFrame,
     one_operator: str,
