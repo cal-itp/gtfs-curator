@@ -8,7 +8,6 @@ use cases:
 - OCTA incorrectly parsed
 """
 
-import gcsfs
 import google.auth
 import pandas as pd
 import world_cup_vars as wc_vars
@@ -129,7 +128,7 @@ if __name__ == "__main__":
     # (3) `fct_daily_schedule_rt_route_direction_summary` and explore and figure out routes
 
     filter_fct_daily_schedule_rt_route_direction_summary(wc_vars.event_date_range)
-
+    """
     # (4) fct_daily_scheduled_stops
     # filter by service_date and feed_key
     subset_feed_keys = (
@@ -143,7 +142,7 @@ if __name__ == "__main__":
 
     filter_fct_daily_scheduled_stops(wc_vars.event_date_range, subset_feed_keys)
 
-    """
+    
     # (5) fct_service_alerts_trip_summaries
     # filter by service_date and sa_base64_url
     daily_sa_trip_summary = filter_fct_service_alerts_trip_summaries(

@@ -12,6 +12,7 @@ import google.auth
 import pandas as pd
 import poi_geography_utils as poi_geog_utils
 import world_cup_vars as wc_vars
+from gtfs_curator_utils import utils
 
 GCS_FILE_PATH = wc_vars.GCS_FILE_PATH
 credentials, _ = google.auth.default()
@@ -417,7 +418,6 @@ def full_arrivals_by_time_of_day_cleaning(event_name: str, point_of_interest: st
 
 if __name__ == "__main__":
     for p in ["sofi", "levi"]:
-        """
         route_gdf = full_route_cleaning(wc_vars.event_name, p)
         utils.geoparquet_gcs_export(route_gdf, GCS_FILE_PATH, f"route_summary_{p}")
         del route_gdf
@@ -426,7 +426,7 @@ if __name__ == "__main__":
         stop_gdf = full_stop_cleaning(wc_vars.event_name, p)
         utils.geoparquet_gcs_export(stop_gdf, GCS_FILE_PATH, f"stop_summary_{p}")
         del stop_gdf
-        """
+
         # this holds arrivals_per_hour_[time_of_day] columns for individual match dates vs non-event
         arrivals_time_of_day = full_arrivals_by_time_of_day_cleaning(
             wc_vars.event_name, p
