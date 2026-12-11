@@ -75,10 +75,7 @@ def rt_completeness_with_event_dates(
 
     rt_chart = (
         alt.Chart(df)
-        .mark_circle(
-            size=70,
-            # yOffset=alt.expr('random() * 16 - 8')
-        )
+        .mark_line(point=alt.OverlayMarkDef(filled=False, fill="white"))
         .encode(
             x=alt.X("service_date:T", title="date"),
             y=alt.Y(
@@ -98,7 +95,7 @@ def rt_completeness_with_event_dates(
                 "direction_id",
                 metric_col,
             ],
-            opacity=alt.when(selection).then(alt.value(1)).otherwise(alt.value(0.1)),
+            opacity=alt.when(selection).then(alt.value(1)).otherwise(alt.value(0.05)),
         )
         .interactive()
         .add_params(selection)
