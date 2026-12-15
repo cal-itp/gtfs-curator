@@ -5,6 +5,7 @@ parts:
   - chapters:
     - notebook: ./levi_service_changes.ipynb
     - notebook: ./sofi_service_changes.ipynb
+    - notebook: ./holiday_comparison_charts.ipynb
 deploy:
   staging: gs://calitp-analysis-staging/transit_events
   prod: gs://calitp-analysis/transit_events

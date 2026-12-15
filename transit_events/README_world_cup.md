@@ -1,5 +1,6 @@
 # README
 
+## World Cup
 | World Cup - GTFS Schedule parameters |  |  |
 |---|---|---|
 | Event Date Range<br><br>5 days before the first match in CA;<br>5 days after the last match in CA | 2026-06-07 through 2026-07-15 |  |
@@ -8,11 +9,11 @@
 | Levi's Stadium | 2026-06-13 (midday)<br>2026-06-16 (evening)<br>2026-06-19 (evening)<br>2026-06-22 (evening)<br>2026-06-25 (pm_peak)<br>2026-07-01 (pm_peak) |  |
 | Levi's - Transit Operators | SCVTA Schedule<br>Bay Area 511 Santa Clara Transit Schedule<br>BART Schedule<br>Bay Area 511 BART Schedule<br>Caltrain Schedule<br>Bay Area 511 Caltrain Schedule<br>ACE Schedule<br>Bay Area 511 ACE Schedule<br>Capitol Corridor Schedule<br>Bay Area 511 Capitol Corridor Schedule<br>Amtrak Schedule | some feeds dropped from analysis:<br>Amtrak Schedule |
 
-## Research Question
+### Research Question
 
 How did transit service change, and how much did service increase, for the transit operators who made special service modifications to certain routes.
 
-### Visualizations
+#### Visualizations
 
 We want to explore and drill down what happened during World Cup (trips, stop arrivals, service alerts) with interactive charts and maps.
 
@@ -27,7 +28,7 @@ We want to explore and drill down what happened during World Cup (trips, stop ar
    * Focus on the stop arrivals in the time-of-day window before, during, and after the match. 
 
 
-## Special Service Routes
+### Special Service Routes
 
 World Cup transit service visualizations focus only on routes that seem to have provided special event service to the stadiums. The majority of stops and routes that got within 3 miles (bus) or 10 miles (rail) of the stadiums did not have service changes. 
 
@@ -61,7 +62,7 @@ The full list of routes that most likely had special event service is provided.
 | BART Schedule | None |  |
 | Bay Area 511 BART Schedule | None |  |
 
-## Special Service Stops
+### Special Service Stops
 
 For transit stops that had special service, the methodology to filter through stops spatial analysis with the special service routes.
 
@@ -70,3 +71,9 @@ For transit stops that had special service, the methodology to filter through st
 
 
 See `world_cup_vars.py` for variables set.
+
+## 2026 Holidays
+
+### Research Question
+
+What was transit service (# trips, daily service hours) on holidays compared to a typical weekday, Saturday, or Sunday service?
