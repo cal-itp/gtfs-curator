@@ -1,6 +1,8 @@
 # README
 
-## World Cup
+Several case studies of transit events.
+
+## World Cup Case Study
 | World Cup - GTFS Schedule parameters |  |  |
 |---|---|---|
 | Event Date Range<br><br>5 days before the first match in CA;<br>5 days after the last match in CA | 2026-06-07 through 2026-07-15 |  |
@@ -72,7 +74,7 @@ For transit stops that had special service, the methodology to filter through st
 
 See `world_cup_vars.py` for variables set.
 
-## 2026 Holidays
+## 2026 Holidays Case Study
 
 ### Research Question
 
