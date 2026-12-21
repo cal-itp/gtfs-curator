@@ -39,7 +39,7 @@ holiday_dates_2025 = [
 
 if __name__ == "__main__":
     year = "2026"
-
+    '''
     bq_utils.download_table(
         sql_query="""
             SELECT *
@@ -48,7 +48,7 @@ if __name__ == "__main__":
         filter_dict={"service_date": holiday_dates},
         output_path=f"{GCS_FILE_PATH}holidays_{year}.parquet",
     )
-    '''
+    
     feeds_df = pd.read_parquet(
         f"{GCS_FILE_PATH}holidays_{year}.parquet",
         filesystem=gcsfs.GCSFileSystem(),
@@ -76,3 +76,12 @@ if __name__ == "__main__":
         output_path=f"{GCS_FILE_PATH}dim_shapes_arrays_{year}.parquet",
     )
     '''
+
+    bq_utils.download_table(
+        """
+        SELECT *
+        FROM `cal-itp-data-infra.mart_gtfs.fct_daily_service_alerts`
+        """,
+        filter_dict={"active_date": holiday_dates},
+        output_path=f"{GCS_FILE_PATH}fct_daily_service_alerts_holidays_{year}.parquet",
+    )
