@@ -104,38 +104,13 @@ dim_feeds_with_gtfs AS (
 SELECT * FROM dim_feeds_with_gtfs
 
 --------------------------------------------------------------  
--- save as tiffany_mart_gtfs.quartet_by_feed_key
+-- save as tiffany_mart_gtfs.feed_with_quartet2
 --------------------------------------------------------------    
-quartet_by_feed_key AS (
-    SELECT 
-        feed_key,
-        _feed_valid_from,
-    
-        schedule_gtfs_dataset_key,
-        schedule_name,
-        schedule_base64_url,
-        schedule_source_record_id,
-
-        sa_name,
-        sa_gtfs_dataset_key,
-        sa_base64_url,
-        sa_source_record_id,
-
-        tu_name,
-        tu_gtfs_dataset_key,
-        tu_base64_url,   
-        tu_source_record_id,
-    
-        vp_name,
-        vp_gtfs_dataset_key,
-        vp_base64_url,
-        vp_source_record_id,
-
-        _valid_from_service_date,
-        _valid_to_service_date
-
-    FROM `cal-itp-data-infra-staging.tiffany_mart_transit_database.quartet`
-    INNER JOIN dim_schedule_feeds?
-)
-
-SELECT * FROM quartet_by_feed_key
+SELECT
+  * EXCEPT(service_date_start, service_date_end),
+  DATE(service_date_start) AS feed_service_date_start,
+  DATE(service_date_end) AS feed_service_date_end,
+FROM `cal-itp-data-infra-staging.tiffany_mart_gtfs.feeds_quartet`
+INNER JOIN `cal-itp-data-infra-staging.tiffany_mart_transit_database.quartet`
+  USING (schedule_gtfs_dataset_key)
+ORDER BY schedule_gtfs_dataset_name, feed_service_date_start
