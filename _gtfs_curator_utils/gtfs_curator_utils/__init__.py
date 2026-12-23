@@ -4,6 +4,7 @@ from . import (  # magics,
     catalog_utils,
     geography_utils,
     publish_utils,
+    service_alert_helpers,
     sql,
     utils,
 )
@@ -14,6 +15,7 @@ __all__ = [
     "catalog_utils",
     "geography_utils",
     "publish_utils",
+    "service_alert_helpers",
     "sql",
     "utils",
 ]
