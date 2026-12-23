@@ -53,12 +53,19 @@ def calculate_time_overlap(
     return overlap_days
 
 
-def add_date_period_filtering(df: pd.DataFrame, date_periods: dict) -> pd.DataFrame:
+def add_date_period_filtering(
+    df: pd.DataFrame,
+    date_periods: dict,
+    date_cols: list = ["service_date_start", "service_date_end"],
+) -> pd.DataFrame:
     """
     Add a column to tag whether the record is part of each date period.
     Use 2 halves of year. is_2026_H2, is_2026_H1, etc.
     If itables can handle larger tables, do it by year.
     """
+    start_date_col = date_cols[0]
+    end_date_col = date_cols[1]
+
     for label, one_date_period in date_periods.items():
         start_date = pd.to_datetime(one_date_period[0])
         end_date = pd.to_datetime(one_date_period[1])
@@ -67,7 +74,7 @@ def add_date_period_filtering(df: pd.DataFrame, date_periods: dict) -> pd.DataFr
             lambda x: (
                 True
                 if calculate_time_overlap(
-                    start_date, end_date, x.service_date_start, x.service_date_end
+                    start_date, end_date, x[start_date_col], x[end_date_col]
                 )
                 > 0
                 else False
@@ -78,24 +85,51 @@ def add_date_period_filtering(df: pd.DataFrame, date_periods: dict) -> pd.DataFr
     return df
 
 
+def add_date_period_columns(
+    df: pd.DataFrame, date_cols: list = ["service_date_start", "service_date_end"]
+) -> pd.DataFrame:
+    for c in date_cols:
+        df[c] = pd.to_datetime(df[c])
+
+    df = add_date_period_filtering(df, DATE_PERIODS_DICT, date_cols)
+
+    return df
+
+
 if __name__ == "__main__":
     # download_quartet_by_feed_key("quartet_by_feed_key")
-
+    '''
     df = (
         pd.read_parquet(
             f"{GCS_FILE_PATH}quartet_by_feed_key.parquet",
             filesystem=gcsfs.GCSFileSystem(),
-        )
-        .astype(
-            {
-                "service_date_start": "datetime64[ns]",
-                "service_date_end": "datetime64[ns]",
-            }
-        )
-        .pipe(add_date_period_filtering, DATE_PERIODS_DICT)
+        ).pipe(add_date_period_columns)
     )
 
     df.to_parquet(
         f"{GCS_FILE_PATH}quartet_by_feed_key_categorized.parquet",
+        filesystem=gcsfs.GCSFileSystem(),
+    )
+    
+    bq_utils.download_table(
+        """
+        SELECT * 
+        FROM `cal-itp-data-infra-staging.tiffany_mart_gtfs.feed_with_quartet2`
+        """,
+        filter_dict = {},
+        client = client,
+        output_path = f"{GCS_FILE_PATH}feed_with_quartet2.parquet",
+    )
+    '''
+    df = pd.read_parquet(
+        f"{GCS_FILE_PATH}feed_with_quartet2.parquet",
+        filesystem=gcsfs.GCSFileSystem(),
+    ).pipe(
+        add_date_period_columns,
+        date_cols=["feed_service_date_start", "feed_service_date_end"],
+    )
+
+    df.to_parquet(
+        f"{GCS_FILE_PATH}feed_with_quartet2_categorized.parquet",
         filesystem=gcsfs.GCSFileSystem(),
     )
