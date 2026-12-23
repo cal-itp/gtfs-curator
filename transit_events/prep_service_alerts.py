@@ -16,6 +16,7 @@ Service alerts.
 import gcsfs
 import pandas as pd
 import world_cup_vars as wc_vars
+from gtfs_curator_utils import service_alert_helpers as sa_helper
 
 GCS_FILE_PATH = wc_vars.GCS_FILE_PATH
 DIAG_GCS = "gs://calitp-analytics-data/data-analyses/gtfs_diagnostics/"
@@ -66,90 +67,39 @@ def import_and_filter(
     ].drop_duplicates()
 
     df2 = pd.merge(df, df_keys2, on=["service_date", "sa_base64_url"], how="inner")
+    df2 = df.assign(header_desc=df2.header.str.cat(df2.description, sep=" ", na_rep=""))
 
     return df2
 
 
-def tag_based_on_keywords(text_col: str, list_of_words: list):
-    """
-    For service_alerts, might look at header column or message column.
-    Look to see if any of the keywords exist, flag dummy variable as True if
-    the word shows up.
-    Use this to help sort all the different types of service_alerts there are.
-    """
-    if any(word in text_col.lower() for word in list_of_words):
-        return True
-    else:
-        return False
-
-
 def tag_service_alerts_header(df: pd.DataFrame):
     WORLD_CUP_WORDS = ["world cup", "wc", "fifa", "additional service", "special event"]
-    DELAY_WORDS = [
-        "delay",
-        "suspended",
-        "temporarily",
-        "temporary",
-        "stopped",
-    ]
-    CANCEL_WORDS = [
-        "close",
-        "closed",
-        "closure",
-        "cancel",
-        "no service",
-        "miss",
-        "missed stop",
-        "missed trip",
-    ]
-    SAFETY_WORDS = ["safety", "mechanical issue", "police", "police activity"]
-    SERVICE_RELOCATE_WORDS = [
-        "construction",
-        "reroute",
-        "detour",
-        "plan ahead",
-        "missed stops",
-        "moved",
-        "bay change",
-        "platform change",
-        "relocation",
-        "stop relocation",
-        "stop moved",
-    ]
 
-    ELEVATOR_WORDS = ["accessibility", "elevator", "out of service", "escalator"]
-
-    TEST_IGNORE_WORDS = ["test", "test alert", "disregard"]
-
-    df = df.assign(header_desc=df.header.str.cat(df.description, sep=" ", na_rep=""))
-
-    df = df.assign(
-        flag_wc=df.apply(
-            lambda x: tag_based_on_keywords(x.header_desc, WORLD_CUP_WORDS), axis=1
-        ),
-        flag_delay=df.apply(
-            lambda x: tag_based_on_keywords(x.header_desc, DELAY_WORDS), axis=1
-        ),
-        flag_cancel=df.apply(
-            lambda x: tag_based_on_keywords(x.header_desc, CANCEL_WORDS), axis=1
-        ),
-        flag_safety=df.apply(
-            lambda x: tag_based_on_keywords(x.header_desc, SAFETY_WORDS), axis=1
-        ),
-        flag_service_change=df.apply(
-            lambda x: tag_based_on_keywords(x.header_desc, SERVICE_RELOCATE_WORDS),
-            axis=1,
-        ),
-        flag_elevator=df.apply(
-            lambda x: tag_based_on_keywords(x.header_desc, ELEVATOR_WORDS), axis=1
-        ),
-        flag_test=df.apply(
-            lambda x: tag_based_on_keywords(x.header_desc, TEST_IGNORE_WORDS), axis=1
-        ),
+    df = (
+        df.assign(
+            flag_wc=df.apply(
+                lambda x: sa_helper.tag_based_on_keywords(
+                    x.header_desc, WORLD_CUP_WORDS
+                ),
+                axis=1,
+            )
+        )
+        .pipe(
+            sa_helper.add_service_alert_flags,
+            "header_desc",
+            [
+                "holiday",
+                "delay",
+                "cancel",
+                "safety",
+                "weather",
+                "service_relocate",
+                "elevator",
+                "test_alerts",
+            ],
+        )
+        .pipe(sa_helper.count_number_of_flags)
     )
-
-    flag_cols = [c for c in df.columns if "flag_" in c]
-    df["n_flags"] = df[flag_cols].sum(axis=1)
 
     return df
 
