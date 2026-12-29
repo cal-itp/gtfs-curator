@@ -4,6 +4,33 @@ from typing import Literal
 
 import pandas as pd
 
+ALERT_CAUSE_CATEGORIES = [
+    "CONSTRUCTION",
+    "DEMONSTRATION",
+    "MAINTENANCE",
+    "TECHNICAL_PROBLEM",
+    "ACCIDENT",
+    "POLICE_ACTIVITY",
+    "MEDICAL_EMERGENCYWEATHER",
+    "HOLIDAY",
+    "OTHER_CAUSE",
+    "UNKNOWN_CAUSE",
+    # safety can be demonstration, medical emergency, policy activity, accident
+]
+
+ALERT_EFFECT_CATEGORIES = [
+    "NO_SERVICE",
+    "REDUCED_SERVICE",
+    "MODIFIED_SERVICE",
+    "ADDITIONAL_SERVICESIGNIFICANT_DELAYS",
+    "DETOUR",
+    "STOP_MOVED",
+    "ACCESSIBILITY_ISSUE",
+    "NO_EFFECT",
+    "OTHER_EFFECT",
+    "UNKNOWN_EFFECT",
+]
+
 DELAY_WORDS = [
     "delay",
     "suspended",
