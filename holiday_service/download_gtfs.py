@@ -2,7 +2,7 @@ from gtfs_curator_utils import bq_utils
 from utils import GCS_FILE_PATH
 
 # https://github.com/cal-itp/data-analyses/blob/main/holiday_service_research/holiday_service_mismatch.sql#L81
-holiday_dates_dict = {
+HOLIDAY_DATES_DICT = {
     "veterans_day": "2026-11-11",
     "nov_saturday_comparison": "2026-11-14",
     "nov_sunday_comparison": "2026-11-15",
@@ -18,7 +18,7 @@ holiday_dates_dict = {
     "new_years": "2027-01-01",
 }
 
-holiday_dates = list(holiday_dates_dict.values())
+holiday_dates = list(HOLIDAY_DATES_DICT.values())
 
 holiday_dates_2025 = [
     "2025-11-11",
