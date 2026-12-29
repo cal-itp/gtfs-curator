@@ -75,7 +75,7 @@ if __name__ == "__main__":
         },
         output_path=f"{GCS_FILE_PATH}dim_shapes_arrays_{year}.parquet",
     )
-    '''
+    
 
     bq_utils.download_table(
         """
@@ -84,4 +84,17 @@ if __name__ == "__main__":
         """,
         filter_dict={"active_date": holiday_dates},
         output_path=f"{GCS_FILE_PATH}fct_daily_service_alerts_holidays_{year}.parquet",
+    )
+    '''
+    bq_utils.download_table(
+        """
+        SELECT
+            schedule_gtfs_dataset_name,
+            analysis_name,
+            caltrans_district_full
+        FROM `cal-itp-data-infra.mart_transit_database.bridge_gtfs_analysis_name_x_ntd`
+        GROUP BY 1, 2, 3
+        """,
+        filter_dict={},
+        output_path=f"{GCS_FILE_PATH}bridge_gtfs_analysis_name.parquet",
     )
